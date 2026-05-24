@@ -1,16 +1,29 @@
 'use strict';
 const express = require('express');
 const path = require('path');
+const multer = require('multer');
 const db = require('./database');
 const calc = require('./calculator');
 const views = require('./views');
+const { readPlansFromBuffer } = require('./plan-reader');
+const cuttingEng = require('./cutting-engine');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '20mb' }));
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
+
+// Multer — in-memory PDF upload (max 25MB)
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 25 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype === 'application/pdf') cb(null, true);
+    else cb(new Error('Only PDF files are accepted'));
+  },
+});
 
 // Wrap async route handlers so errors propagate correctly
 const wrap = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
@@ -186,7 +199,7 @@ app.get('/jobs/:id/report', wrap(async (req, res) => {
       <div class="spec-box"><b>Doors / Panels</b>${job.door_material||'—'}<br>Edging: ${job.door_edging||'EAR 1mm'}</div>
       <div class="spec-box"><b>Backing</b>${job.backing_material||'3mm Masonite'}</div>
       <div class="spec-box"><b>Plinth</b>${job.plinth_material||'—'} — ${job.plinth_height||100}mm</div>
-      <div class="spec-box"><b>Board</b>${job.board_length||2700}×${job.board_width||1830}mm — Grain along ${job.board_length||2700}mm</div>
+      <div class="spec-box"><b>Board</b>${job.board_length||2700}x${job.board_width||1830}mm — Grain along ${job.board_length||2700}mm</div>
       <div class="spec-box"><b>Hardware</b>${job.handle_type||'handle'} handles &nbsp;|&nbsp; ${job.runner_brand||'Grass Nova Pro'} ${job.runner_length||500}mm</div>
     </div>
   </div>
@@ -207,11 +220,73 @@ app.get('/jobs/:id/report', wrap(async (req, res) => {
   </div>
   <div class="section"><h2>7. Board Estimate</h2>
     <table class="t" style="max-width:600px"><thead><tr><th>Material</th><th>Parts</th><th>Net Area</th><th>+Waste</th><th>Boards Required</th></tr></thead><tbody>
-    ${boardEst.map((b,i)=>`<tr class="${i%2?'shade':''}"><td>${b.material}</td><td>${b.count}</td><td>${b.net_m2} m²</td><td>${b.gross_m2} m²</td><td><b>${b.boards}</b></td></tr>`).join('')}
+    ${boardEst.map((b,i)=>`<tr class="${i%2?'shade':''}"><td>${b.material}</td><td>${b.count}</td><td>${b.net_m2} m2</td><td>${b.gross_m2} m2</td><td><b>${b.boards}</b></td></tr>`).join('')}
     </tbody></table>
   </div>
   <script>window.onload=()=>window.print()</script>
   </body></html>`);
+}));
+
+// ── UPLOAD PLANS (AI PDF READER) ──────────────────────────────────────────────
+
+// Show upload form
+app.get('/jobs/:id/upload-plans', wrap(async (req, res) => {
+  const job = await db.getJob(req.params.id);
+  if (!job) return res.redirect('/');
+  res.send(views.uploadPlansForm(job));
+}));
+
+// Process the uploaded PDF with Claude AI
+app.post('/jobs/:id/upload-plans', upload.single('plans_pdf'), wrap(async (req, res) => {
+  const job = await db.getJob(req.params.id);
+  if (!job) return res.redirect('/');
+
+  if (!req.file) {
+    return res.send(views.uploadPlansForm(job, 'Please select a PDF file to upload.'));
+  }
+
+  try {
+    // 1. Send PDF to Claude API — get structured plan data
+    const planData = await readPlansFromBuffer(req.file.buffer);
+
+    // 2. Persist extracted data to the job record
+    await db.savePlanData(req.params.id, planData);
+
+    // 3. Generate the four cutting list sections
+    const sections  = planData.sections || [];
+    const spec      = buildSpec(job);
+    const sectionA  = cuttingEng.generateCarcassParts(sections);
+    const sectionB  = cuttingEng.generateDoorPanelParts(sections);
+    const sectionC  = cuttingEng.generateDrawerBoxes(sections, spec);
+    const sectionD  = cuttingEng.generateHardware(sections, spec);
+    const planNums  = cuttingEng.getPlanNumberChecklist(sections);
+
+    // 4. Return the formatted cutting list
+    res.send(views.cuttingListView(job, planData, sectionA, sectionB, sectionC, sectionD, planNums));
+
+  } catch (err) {
+    console.error('Plan upload error:', err);
+    res.send(views.uploadPlansForm(job, `Error reading plans: ${err.message}`));
+  }
+}));
+
+// Re-view a previously uploaded cutting list
+app.get('/jobs/:id/cutting-list', wrap(async (req, res) => {
+  const job = await db.getJob(req.params.id);
+  if (!job) return res.redirect('/');
+
+  const planData = await db.getPlanData(req.params.id);
+  if (!planData) return res.redirect(`/jobs/${req.params.id}/upload-plans`);
+
+  const sections = planData.sections || [];
+  const spec     = buildSpec(job);
+  const sectionA = cuttingEng.generateCarcassParts(sections);
+  const sectionB = cuttingEng.generateDoorPanelParts(sections);
+  const sectionC = cuttingEng.generateDrawerBoxes(sections, spec);
+  const sectionD = cuttingEng.generateHardware(sections, spec);
+  const planNums = cuttingEng.getPlanNumberChecklist(sections);
+
+  res.send(views.cuttingListView(job, planData, sectionA, sectionB, sectionC, sectionD, planNums));
 }));
 
 // ── ERROR HANDLER ─────────────────────────────────────────────────────────────
@@ -254,16 +329,16 @@ app.listen(PORT, '0.0.0.0', () => {
       if (net.family === 'IPv4' && !net.internal) localIPs.push(net.address);
     }
   }
-  console.log(`\n🍳  KitchenFlow AI is running!\n`);
+  console.log(`\nKitchenFlow AI is running!\n`);
   console.log(`   This computer:  http://localhost:${PORT}`);
   if (localIPs.length > 0) {
-    console.log(`\n   📱 From your phone (same WiFi):`);
+    console.log(`\n   From your phone (same WiFi):`);
     localIPs.forEach(ip => console.log(`      http://${ip}:${PORT}`));
   }
   if (process.env.DATABASE_URL) {
-    console.log(`\n   🗄  PostgreSQL connected`);
+    console.log(`\n   PostgreSQL connected`);
   } else {
-    console.log(`\n   📁  Using local JSON storage (no DATABASE_URL set)`);
+    console.log(`\n   Using local JSON storage (no DATABASE_URL set)`);
   }
   console.log(`\n   Press Ctrl+C to stop\n`);
 });

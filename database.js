@@ -5,6 +5,9 @@ const fs = require('fs');
 const path = require('path');
 
 // ─── CONNECTION ───────────────────────────────────────────────────────────────
+// On Railway: DATABASE_URL is set automatically when you add a PostgreSQL plugin.
+// Locally: falls back to JSON file storage so the app still works without Postgres.
+
 let pool = null;
 let useJsonFallback = false;
 
@@ -17,11 +20,12 @@ function getPool() {
     });
     return pool;
   }
+  // No DATABASE_URL — use JSON fallback (local dev)
   useJsonFallback = true;
   return null;
 }
 
-// ─── JSON FALLBACK ────────────────────────────────────────────────────────────
+// ─── JSON FALLBACK (local development without PostgreSQL) ─────────────────────
 const DATA_DIR = path.join(__dirname, 'data');
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 const FILES = {
@@ -33,7 +37,7 @@ const FILES = {
 function jread(file) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return []; } }
 function jwrite(file, data) { fs.writeFileSync(file, JSON.stringify(data, null, 2)); }
 
-// ─── SCHEMA INIT ─────────────────────────────────────────────────────────────
+// ─── SCHEMA INIT (PostgreSQL) ─────────────────────────────────────────────────
 async function initSchema() {
   const p = getPool();
   if (!p) return seedJsonTemplates();
@@ -74,9 +78,13 @@ async function initSchema() {
       status TEXT DEFAULT 'draft',
       revision INTEGER DEFAULT 1,
       spec_template_id TEXT REFERENCES spec_templates(id),
+      plan_data JSONB,
       created_at TIMESTAMPTZ DEFAULT NOW(),
       updated_at TIMESTAMPTZ DEFAULT NOW()
     );
+
+    -- Add plan_data column to existing jobs table if it doesn't exist yet
+    ALTER TABLE jobs ADD COLUMN IF NOT EXISTS plan_data JSONB;
 
     CREATE TABLE IF NOT EXISTS units (
       id TEXT PRIMARY KEY,
@@ -121,6 +129,7 @@ async function initSchema() {
     );
   `);
 
+  // Seed templates if empty
   const { rows } = await p.query('SELECT COUNT(*) as c FROM spec_templates');
   if (parseInt(rows[0].c) === 0) await seedPgTemplates(p);
 }
@@ -157,6 +166,7 @@ function seedJsonTemplates() {
   jwrite(FILES.templates, DEFAULT_TEMPLATES.map(t => ({ id:uuidv4(), ...base, ...t })));
 }
 
+// ─── INIT ON STARTUP ─────────────────────────────────────────────────────────
 let schemaReady = false;
 async function ensureReady() {
   if (schemaReady) return;
@@ -164,6 +174,8 @@ async function ensureReady() {
   schemaReady = true;
 }
 
+// ─── UNIVERSAL QUERY HELPER ──────────────────────────────────────────────────
+// Wraps pg or JSON so the rest of the code stays the same.
 async function q(pgFn, jsonFn) {
   await ensureReady();
   if (useJsonFallback) return jsonFn();
@@ -394,9 +406,39 @@ async function getParts(jobId) {
   );
 }
 
+// ─── PLAN DATA (AI-extracted from PDF) ───────────────────────────────────────
+const PLAN_FILES = { plan: path.join(DATA_DIR, 'plan_data.json') };
+
+async function savePlanData(jobId, planData) {
+  await q(
+    async p => p.query('UPDATE jobs SET plan_data=$1,updated_at=NOW() WHERE id=$2', [JSON.stringify(planData), jobId]),
+    () => {
+      const store = jread(PLAN_FILES.plan.replace('plan_data.json','') + '../data/plan_data.json').filter ? jread(path.join(DATA_DIR,'plan_data.json')) : [];
+      const idx = store.findIndex(x => x.job_id === jobId);
+      if (idx >= 0) store[idx].data = planData;
+      else store.push({ job_id: jobId, data: planData });
+      jwrite(path.join(DATA_DIR, 'plan_data.json'), store);
+    }
+  );
+}
+
+async function getPlanData(jobId) {
+  return q(
+    async p => {
+      const { rows } = await p.query('SELECT plan_data FROM jobs WHERE id=$1', [jobId]);
+      return rows[0]?.plan_data || null;
+    },
+    () => {
+      const store = jread(path.join(DATA_DIR, 'plan_data.json'));
+      return store.find(x => x.job_id === jobId)?.data || null;
+    }
+  );
+}
+
 module.exports = {
   getTemplates, getTemplate,
   getAllJobs, getJob, createJob, updateJob, deleteJob,
   getUnits, getUnit, upsertUnit, deleteUnit,
   saveParts, getParts,
+  savePlanData, getPlanData,
 };
