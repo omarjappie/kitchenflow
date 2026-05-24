@@ -28,7 +28,7 @@ const layout = (title, body, scripts='') => `<!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${title} - KitchenFlow AI</title>
+<title>${title} — KitchenFlow AI</title>
 <link href="https://cdn.jsdelivr.net/npm/daisyui@4.6.0/dist/full.min.css" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
@@ -62,11 +62,11 @@ const layout = (title, body, scripts='') => `<!DOCTYPE html>
   </div>
 </nav>
 <main class="max-w-7xl mx-auto px-4 py-6">${body}</main>
-<footer class="text-center text-xs text-gray-400 py-4 no-print">KitchenFlow AI v1.0 - Factory Production System</footer>
+<footer class="text-center text-xs text-gray-400 py-4 no-print">KitchenFlow AI v1.0 — Factory Production System</footer>
 ${scripts}
 </body></html>`;
 
-// -- DASHBOARD -----------------------------------------------------------------
+// ── DASHBOARD ─────────────────────────────────────────────────────────────────
 function dashboard(jobs) {
   const stats = {
     total: jobs.length,
@@ -77,10 +77,10 @@ function dashboard(jobs) {
   const rows = jobs.map(j => `
     <tr class="hover cursor-pointer" onclick="location.href='/jobs/${j.id}'">
       <td class="font-semibold text-blue-800">${j.project_name}</td>
-      <td class="font-mono text-sm">${j.order_number||'--'}</td>
-      <td>${j.client_name||'--'}</td>
-      <td>${j.job_date||'--'}</td>
-      <td>${j.designer||'--'}</td>
+      <td class="font-mono text-sm">${j.order_number||'—'}</td>
+      <td>${j.client_name||'—'}</td>
+      <td>${j.job_date||'—'}</td>
+      <td>${j.designer||'—'}</td>
       <td>${j.template_name||'Custom'}</td>
       <td class="text-center">${j.unit_count||0}</td>
       <td>${statusBadge(j.status)}</td>
@@ -125,7 +125,7 @@ function dashboard(jobs) {
       </div>
       ${jobs.length === 0 ? `
         <div class="p-12 text-center text-gray-400">
-          <div class="text-5xl mb-3">clipboard</div>
+          <div class="text-5xl mb-3">📋</div>
           <div class="font-medium">No jobs yet</div>
           <div class="text-sm mt-1">Create your first job to get started</div>
           <a href="/jobs/new" class="btn btn-primary btn-sm mt-4">Create First Job</a>
@@ -147,7 +147,7 @@ function dashboard(jobs) {
   </script>`);
 }
 
-// -- NEW JOB / EDIT JOB -------------------------------------------------------
+// ── NEW JOB / EDIT JOB ───────────────────────────────────────────────────────
 function jobForm(templates, job={}, errors=[]) {
   const today = new Date().toISOString().split('T')[0];
   const tOpts = templates.map(t => `<option value="${t.id}" ${job.spec_template_id===t.id?'selected':''}>${t.name}</option>`).join('');
@@ -163,7 +163,7 @@ function jobForm(templates, job={}, errors=[]) {
         <div class="grid grid-cols-2 gap-4">
           <div class="col-span-2 form-control">
             <label class="label"><span class="label-text font-medium">Project Name *</span></label>
-            <input name="project_name" class="input input-bordered" required value="${job.project_name||''}" placeholder="e.g. Grassy Knoll -- House Lasswade">
+            <input name="project_name" class="input input-bordered" required value="${job.project_name||''}" placeholder="e.g. Grassy Knoll — House Lasswade">
           </div>
           <div class="form-control">
             <label class="label"><span class="label-text font-medium">Order Number</span></label>
@@ -184,7 +184,7 @@ function jobForm(templates, job={}, errors=[]) {
           <div class="col-span-2 form-control">
             <label class="label"><span class="label-text font-medium">Spec Template</span></label>
             <select name="spec_template_id" class="select select-bordered">
-              <option value="">-- Select template --</option>
+              <option value="">— Select template —</option>
               ${tOpts}
             </select>
           </div>
@@ -201,7 +201,7 @@ function jobForm(templates, job={}, errors=[]) {
     </div>`);
 }
 
-// -- JOB DETAIL (unit schedule) -----------------------------------------------
+// ── JOB DETAIL (unit schedule) ────────────────────────────────────────────────
 function jobDetail(job, units, templates) {
   const typeOpts = UNIT_TYPES.map(t=>`<option value="${t.value}">${t.label}</option>`).join('');
   const unitRows = units.map((u,i) => {
@@ -215,11 +215,11 @@ function jobDetail(job, units, templates) {
     return `<tr>
       <td class="font-bold text-blue-800 text-center">${u.plan_number}</td>
       <td>${typeLabel}</td>
-      <td class="text-right font-mono">${u.width_mm||'--'}</td>
-      <td class="text-right font-mono">${u.height_mm||'--'}</td>
-      <td class="text-right font-mono">${u.depth_mm||'--'}</td>
+      <td class="text-right font-mono">${u.width_mm||'—'}</td>
+      <td class="text-right font-mono">${u.height_mm||'—'}</td>
+      <td class="text-right font-mono">${u.depth_mm||'—'}</td>
       <td class="text-center">${u.num_doors||0}D / ${u.num_drawer_fronts||0}DF / ${u.num_drawers||0}DB</td>
-      <td class="text-xs text-gray-500">${flags||'--'}</td>
+      <td class="text-xs text-gray-500">${flags||'—'}</td>
       <td class="text-xs text-gray-500 max-w-xs truncate">${u.notes||''}</td>
       <td>
         <button class="btn btn-xs btn-outline btn-primary" onclick="editUnit('${u.id}')">Edit</button>
@@ -243,7 +243,7 @@ function jobDetail(job, units, templates) {
           ${job.designer?`<span>Designer: <strong>${job.designer}</strong></span>`:''}
           ${job.job_date?`<span>Date: <strong>${job.job_date}</strong></span>`:''}
         </div>
-        ${job.factory_notes?`<div class="text-xs text-amber-700 bg-amber-50 rounded px-3 py-1 mt-2 border border-amber-200">Notes: ${job.factory_notes}</div>`:''}
+        ${job.factory_notes?`<div class="text-xs text-amber-700 bg-amber-50 rounded px-3 py-1 mt-2 border border-amber-200">📋 ${job.factory_notes}</div>`:''}
       </div>
       <div class="flex gap-2 no-print flex-wrap">
         <a href="/jobs/${job.id}/edit" class="btn btn-sm btn-outline">Edit Job</a>
@@ -262,11 +262,11 @@ function jobDetail(job, units, templates) {
     ${job.template_name ? `
     <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4 text-sm">
       <span class="font-semibold text-blue-800">Spec: ${job.template_name}</span>
-      <span class="text-blue-600 ml-4">Carcass: ${job.carcass_material||'--'}</span>
-      <span class="text-blue-600 ml-4">Door: ${job.door_material||'--'}</span>
-      <span class="text-blue-600 ml-4">Runners: ${job.runner_brand||'--'} ${job.runner_length||'--'}mm</span>
+      <span class="text-blue-600 ml-4">Carcass: ${job.carcass_material||'—'}</span>
+      <span class="text-blue-600 ml-4">Door: ${job.door_material||'—'}</span>
+      <span class="text-blue-600 ml-4">Runners: ${job.runner_brand||'—'} ${job.runner_length||'—'}mm</span>
     </div>` : `
-    <div class="alert alert-warning mb-4 text-sm py-2">No spec template selected -- <a href="/jobs/${job.id}/edit" class="link">select one now</a> before generating.</div>`}
+    <div class="alert alert-warning mb-4 text-sm py-2">No spec template selected — <a href="/jobs/${job.id}/edit" class="link">select one now</a> before generating.</div>`}
 
     <!-- Unit schedule -->
     <div class="bg-white rounded-xl shadow border border-gray-100 overflow-hidden mb-4">
@@ -276,8 +276,10 @@ function jobDetail(job, units, templates) {
       </div>
       ${units.length === 0 ? `
         <div class="p-8 text-center text-gray-400">
-          <div class="text-4xl mb-2">plan</div>
-          <div>No units added yet. Add units from the plan.</div>
+          <div class="text-4xl mb-2">📐</div>
+          <div class="mb-3">No units added yet.</div>
+          <a href="/jobs/${job.id}/upload-plans" class="btn btn-accent btn-sm">📄 Upload Plans (AI) — let Claude read your PDF</a>
+          <div class="text-xs mt-2">or add units manually with the button above</div>
         </div>` : `
       <div class="overflow-x-auto">
         <table class="table table-xs">
@@ -295,12 +297,12 @@ function jobDetail(job, units, templates) {
 
     <!-- Actions -->
     <div class="flex gap-3 flex-wrap no-print">
+      <a href="/jobs/${job.id}/upload-plans" class="btn btn-accent">📄 Upload Plans (AI)</a>
       ${units.length > 0 ? `
-        <a href="/jobs/${job.id}/generate" class="btn btn-success">Generate Cutting List</a>
-        <a href="/jobs/${job.id}/export/csv" class="btn btn-outline">Export CSV</a>
-        <a href="/jobs/${job.id}/cutting-list" class="btn btn-outline btn-info">View AI Cutting List</a>
-        <a href="/jobs/${job.id}/upload-plans" class="btn btn-outline btn-accent">Upload Plans (AI)</a>
-        <a href="/jobs/${job.id}/report" target="_blank" class="btn btn-outline">Print Report</a>
+        <a href="/jobs/${job.id}/generate" class="btn btn-success">⚙ Generate Cutting List</a>
+        <a href="/jobs/${job.id}/export/csv" class="btn btn-outline">📊 Export CSV</a>
+        <a href="/jobs/${job.id}/cutting-list" class="btn btn-outline btn-info">📋 View AI Cutting List</a>
+        <a href="/jobs/${job.id}/report" target="_blank" class="btn btn-outline">🖨 Print Report</a>
       ` : ''}
     </div>
 
@@ -434,7 +436,7 @@ function jobDetail(job, units, templates) {
   </script>`);
 }
 
-// -- GENERATE RESULTS ---------------------------------------------------------
+// ── GENERATE RESULTS ──────────────────────────────────────────────────────────
 function resultsPage(job, units, parts, hardware, boardEst, validation) {
   const carcass = parts.filter(p=>p.material_category==='carcass');
   const doors = parts.filter(p=>p.material_category==='door' && p.part_type==='door');
@@ -453,9 +455,9 @@ function resultsPage(job, units, parts, hardware, boardEst, validation) {
       <td class="text-right font-mono">${p.height_mm}</td>
       <td class="text-right font-mono">${p.width_mm}</td>
       <td class="text-center">${p.quantity}</td>
-      <td class="text-xs font-mono">${p.edging_code||'--'}</td>
-      ${showGrain?`<td class="text-xs text-gray-500">${p.grain_direction||'--'}</td>`:''}
-      <td class="text-xs text-gray-500 max-w-xs">${p.is_split?'[SPLIT] ':''} ${p.notes||''}</td>
+      <td class="text-xs font-mono">${p.edging_code||'—'}</td>
+      ${showGrain?`<td class="text-xs text-gray-500">${p.grain_direction||'—'}</td>`:''}
+      <td class="text-xs text-gray-500 max-w-xs">${p.notes||p.is_split?'<span class="badge badge-warning badge-xs">SPLIT</span> '+p.notes:p.notes||''}</td>
     </tr>`).join('');
     return `<div class="overflow-x-auto"><table class="table table-xs">
       <thead class="bg-gray-100"><tr>
@@ -470,60 +472,63 @@ function resultsPage(job, units, parts, hardware, boardEst, validation) {
   const hwRows = Object.entries(hardware).filter(([k,v])=>v>0).map(([k,v])=>`
     <tr>
       <td class="font-medium">${k.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase())}</td>
-      <td class="text-right font-mono font-bold">${v}</td>
+      <td class="text-right font-mono font-bold">${typeof v==='number'&&k.includes('mm')?v+'mm':v}</td>
     </tr>`).join('');
 
   const boardRows = boardEst.map(b=>`
     <tr>
       <td class="font-medium">${b.material}</td>
       <td class="text-right font-mono">${b.count}</td>
-      <td class="text-right font-mono">${b.net_m2} m2</td>
-      <td class="text-right font-mono">${b.gross_m2} m2</td>
+      <td class="text-right font-mono">${b.net_m2} m²</td>
+      <td class="text-right font-mono">${b.gross_m2} m²</td>
       <td class="text-right font-bold text-blue-800">${b.boards}</td>
     </tr>`).join('');
 
+  // Coverage checklist
   const covered = new Set(parts.map(p=>p.plan_number));
   const planNumbers = [...new Set(units.map(u=>u.plan_number))].sort((a,b)=>a-b||a.localeCompare(b));
   const coverageRows = planNumbers.map(n=>`<tr>
     <td class="font-bold text-center">${n}</td>
-    <td>${units.find(u=>u.plan_number===n)?.unit_type?.replace('_',' ')||'--'}</td>
+    <td>${units.find(u=>u.plan_number===n)?.unit_type?.replace('_',' ')||'—'}</td>
     <td>${covered.has(n)?'<span class="badge badge-success badge-sm">Covered</span>':'<span class="badge badge-error badge-sm">Missing parts</span>'}</td>
   </tr>`).join('');
 
-  return layout(`Results -- ${job.project_name}`, `
+  return layout(`Results — ${job.project_name}`, `
     <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
       <div>
-        <h1 class="text-xl font-bold text-gray-800">Production Pack -- ${job.project_name}</h1>
+        <h1 class="text-xl font-bold text-gray-800">Production Pack — ${job.project_name}</h1>
         <div class="text-sm text-gray-500">${job.order_number||''} | ${job.client_name||''} | ${job.job_date||''}</div>
       </div>
       <div class="flex gap-2 no-print">
-        <a href="/jobs/${job.id}" class="btn btn-sm btn-ghost">Back</a>
-        <a href="/jobs/${job.id}/export/csv" class="btn btn-sm btn-outline">CSV</a>
-        <button onclick="window.print()" class="btn btn-sm btn-outline">Print</button>
+        <a href="/jobs/${job.id}" class="btn btn-sm btn-ghost">← Back</a>
+        <a href="/jobs/${job.id}/export/csv" class="btn btn-sm btn-outline">📊 CSV</a>
+        <button onclick="window.print()" class="btn btn-sm btn-outline">🖨 Print</button>
       </div>
     </div>
 
     ${validation.errors.length||validation.warnings.length?`
     <div class="${validation.errors.length?'alert-error':'alert-warning'} alert mb-4 text-sm">
-      ${validation.errors.map(e=>`<div>ERROR: ${e}</div>`).join('')}
-      ${validation.warnings.map(w=>`<div>WARNING: ${w}</div>`).join('')}
-    </div>`:'<div class="alert alert-success mb-4 text-sm py-2">All validation checks passed</div>'}
+      ${validation.errors.map(e=>`<div>❌ ${e}</div>`).join('')}
+      ${validation.warnings.map(w=>`<div>⚠️ ${w}</div>`).join('')}
+    </div>`:'<div class="alert alert-success mb-4 text-sm py-2">✅ All validation checks passed</div>'}
 
+    <!-- Spec box -->
     <div class="grid grid-cols-2 gap-3 mb-4 text-sm">
       <div class="bg-blue-50 rounded-lg p-3 border border-blue-200">
         <div class="font-semibold text-blue-800 mb-1">Carcass</div>
-        <div>${job.carcass_material||'--'}</div>
+        <div>${job.carcass_material||'—'}</div>
         <div>Base H: ${job.base_carcass_height||780}mm | Base D: ${job.base_depth||565}mm | Wall D: ${job.wall_depth||320}mm</div>
         <div>Edging: ${job.carcass_edging||'1L1mm 2S0.4mm'}</div>
       </div>
       <div class="bg-green-50 rounded-lg p-3 border border-green-200">
         <div class="font-semibold text-green-800 mb-1">Doors / Panels</div>
-        <div>${job.door_material||'--'}</div>
-        <div>Plinth: ${job.plinth_material||'--'} x ${job.plinth_height||100}mm H</div>
-        <div>Edging: ${job.door_edging||'EAR1mm'} | Runners: ${job.runner_brand||'--'} ${job.runner_length||500}mm</div>
+        <div>${job.door_material||'—'}</div>
+        <div>Plinth: ${job.plinth_material||'—'} × ${job.plinth_height||100}mm H</div>
+        <div>Edging: ${job.door_edging||'EAR1mm'} | Runners: ${job.runner_brand||'—'} ${job.runner_length||500}mm</div>
       </div>
     </div>
 
+    <!-- Tabs -->
     <div class="tabs tabs-boxed mb-4 no-print bg-white border border-gray-200 rounded-xl p-1">
       <a class="tab tab-active" onclick="showTab('carcass',this)">Carcass (${carcass.length})</a>
       <a class="tab" onclick="showTab('doors',this)">Doors/Fronts (${doors.length+drawerFronts.length+panels.length})</a>
@@ -536,43 +541,44 @@ function resultsPage(job, units, parts, hardware, boardEst, validation) {
     </div>
 
     <div id="tab-carcass" class="tab-content bg-white rounded-xl shadow border border-gray-100 p-4">
-      <h2 class="font-bold text-gray-700 mb-3">Carcass Cutting List -- ${job.carcass_material||'White Melamine'}</h2>
+      <h2 class="font-bold text-gray-700 mb-3">🔵 Carcass Cutting List — ${job.carcass_material||'White Melamine'}</h2>
       ${partTable(carcass,'carcass')}
     </div>
     <div id="tab-doors" class="tab-content hidden bg-white rounded-xl shadow border border-gray-100 p-4">
-      <h2 class="font-bold text-gray-700 mb-3">Door, Drawer Front & Visible Panel List -- ${job.door_material||'Harvard Cherry'}</h2>
+      <h2 class="font-bold text-gray-700 mb-3">🟢 Door, Drawer Front & Visible Panel List — ${job.door_material||'Harvard Cherry'}</h2>
       ${doors.length?`<h3 class="font-semibold text-sm text-gray-600 mt-2 mb-1">Doors</h3>${partTable(doors,'door')}`:''} 
       ${drawerFronts.length?`<h3 class="font-semibold text-sm text-gray-600 mt-4 mb-1">Drawer Fronts</h3>${partTable(drawerFronts,'door')}`:''} 
       ${panels.length?`<h3 class="font-semibold text-sm text-gray-600 mt-4 mb-1">Visible Panels</h3>${partTable(panels,'visible_panel')}`:partTable([],'visible_panel')}
     </div>
     <div id="tab-masonite" class="tab-content hidden bg-white rounded-xl shadow border border-gray-100 p-4">
-      <h2 class="font-bold text-gray-700 mb-3">Masonite Back List -- 3mm Masonite</h2>
+      <h2 class="font-bold text-gray-700 mb-3">🟡 Masonite Back List — 3mm Masonite</h2>
       ${partTable(masonite,'masonite',false)}
     </div>
     <div id="tab-drawer_boxes" class="tab-content hidden bg-white rounded-xl shadow border border-gray-100 p-4">
-      <h2 class="font-bold text-gray-700 mb-3">Drawer Box List -- ${job.runner_brand||'Grass Nova Pro'} ${job.runner_length||500}mm</h2>
+      <h2 class="font-bold text-gray-700 mb-3">🟣 Drawer Box List — ${job.runner_brand||'Grass Nova Pro'} ${job.runner_length||500}mm</h2>
       ${partTable(drawerBoxes,'drawer_box',false)}
     </div>
     <div id="tab-plinths" class="tab-content hidden bg-white rounded-xl shadow border border-gray-100 p-4">
-      <h2 class="font-bold text-gray-700 mb-3">Plinth List -- ${job.plinth_material||'Harvard Cherry'} ${job.plinth_height||100}mm</h2>
+      <h2 class="font-bold text-gray-700 mb-3">🔴 Plinth List — ${job.plinth_material||'Harvard Cherry'} ${job.plinth_height||100}mm</h2>
       ${partTable(plinths,'plinth',true)}
     </div>
     <div id="tab-hardware" class="tab-content hidden bg-white rounded-xl shadow border border-gray-100 p-4">
-      <h2 class="font-bold text-gray-700 mb-3">Hardware List</h2>
+      <h2 class="font-bold text-gray-700 mb-3">⚙️ Hardware List</h2>
       <table class="table table-sm max-w-sm">
         <thead><tr><th>Item</th><th class="text-right">Quantity</th></tr></thead>
         <tbody>${hwRows}</tbody>
       </table>
+      <p class="text-xs text-gray-400 mt-3">Note: Runner quantities are pairs. Hinge counts use 2 per door (3 per door over 900mm).</p>
     </div>
     <div id="tab-boards" class="tab-content hidden bg-white rounded-xl shadow border border-gray-100 p-4">
-      <h2 class="font-bold text-gray-700 mb-3">Board Estimate -- ${job.board_length||2700}mm x ${job.board_width||1830}mm sheets</h2>
+      <h2 class="font-bold text-gray-700 mb-3">📦 Board Estimate — ${job.board_length||2700}mm × ${job.board_width||1830}mm sheets, ${Math.round((job.waste_factor||0.15)*100)}% waste</h2>
       <table class="table table-sm max-w-lg">
         <thead><tr><th>Material</th><th class="text-right">Parts</th><th class="text-right">Net Area</th><th class="text-right">+Waste</th><th class="text-right">Boards</th></tr></thead>
         <tbody>${boardRows}</tbody>
       </table>
     </div>
     <div id="tab-coverage" class="tab-content hidden bg-white rounded-xl shadow border border-gray-100 p-4">
-      <h2 class="font-bold text-gray-700 mb-3">Plan Number Coverage Checklist</h2>
+      <h2 class="font-bold text-gray-700 mb-3">✅ Plan Number Coverage Checklist</h2>
       <table class="table table-sm max-w-sm">
         <thead><tr><th class="text-center">No.</th><th>Unit Type</th><th>Status</th></tr></thead>
         <tbody>${coverageRows}</tbody>
@@ -588,16 +594,16 @@ function resultsPage(job, units, parts, hardware, boardEst, validation) {
   </script>`);
 }
 
-// -- UPLOAD PLANS FORM --------------------------------------------------------
+// ── UPLOAD PLANS FORM ─────────────────────────────────────────────────────────
 
 function uploadPlansForm(job, errorMsg) {
-  const err = errorMsg ? `<div class="alert alert-error mb-4"><span>${errorMsg}</span></div>` : '';
+  const err = errorMsg ? `<div class="alert alert-error mb-4"><svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg><span>${errorMsg}</span></div>` : '';
 
-  return layout(`Upload Plans -- ${job.project_name}`, `
+  return layout(`Upload Plans — ${job.project_name}`, `
     <div class="max-w-2xl mx-auto">
       <div class="flex items-center gap-3 mb-6">
-        <a href="/jobs/${job.id}" class="btn btn-ghost btn-sm">Back to Job</a>
-        <h1 class="text-xl font-bold text-gray-800">Upload Plans -- ${job.project_name}</h1>
+        <a href="/jobs/${job.id}" class="btn btn-ghost btn-sm">← Back to Job</a>
+        <h1 class="text-xl font-bold text-gray-800">📄 Upload Plans — ${job.project_name}</h1>
       </div>
       ${err}
       <div class="bg-white rounded-xl shadow border border-gray-100 p-6">
@@ -610,7 +616,7 @@ function uploadPlansForm(job, errorMsg) {
             <li>You get a complete cutting list: Section A (carcass), B (doors/panels), C (drawers), D (hardware)</li>
           </ol>
           <div class="alert alert-info mt-4 text-sm py-2">
-            <span>The plan numbers on your drawings will correspond to plan numbers in Section B of the cutting list.</span>
+            <span>ℹ️ The plan numbers on your drawings will correspond to plan numbers in Section B of the cutting list.</span>
           </div>
         </div>
         <form method="POST" action="/jobs/${job.id}/upload-plans" enctype="multipart/form-data">
@@ -623,10 +629,13 @@ function uploadPlansForm(job, errorMsg) {
               class="file-input file-input-bordered file-input-primary w-full">
           </div>
           <div class="alert alert-warning text-sm py-2 mb-4">
-            <span>This uses the Anthropic API (ANTHROPIC_API_KEY must be set in Render environment variables). Processing takes approx 30-60 seconds.</span>
+            <span>⚠️ This uses the Anthropic API (ANTHROPIC_API_KEY must be set in Render environment variables). Processing takes ~30–60 seconds.</span>
           </div>
           <div class="flex gap-3">
-            <button type="submit" class="btn btn-primary">Read Plans with AI</button>
+            <button type="submit" class="btn btn-primary">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+              Read Plans with AI
+            </button>
             <a href="/jobs/${job.id}" class="btn btn-ghost">Cancel</a>
           </div>
         </form>
@@ -634,7 +643,7 @@ function uploadPlansForm(job, errorMsg) {
     </div>`);
 }
 
-// -- CUTTING LIST VIEW (Synergy format) ----------------------------------------
+// ── CUTTING LIST VIEW (Synergy format) ────────────────────────────────────────
 
 function cuttingListView(job, planData, sectionA, sectionB, sectionC, sectionD, planNums) {
   const today = new Date().toLocaleDateString('en-ZA', { day:'2-digit', month:'long', year:'numeric' }).toUpperCase();
@@ -642,9 +651,11 @@ function cuttingListView(job, planData, sectionA, sectionB, sectionC, sectionD, 
   const orderNo = planData.order_number || job.order_number || '';
   const mats   = planData.materials || {};
 
+  // ── TABLE BUILDERS ──
   const th = (...cols) => `<tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr>`;
   const td = (...vals) => `<tr>${vals.map(v=>`<td>${v ?? ''}</td>`).join('')}</tr>`;
 
+  // Section A — grouped by area_label, white melamine (separate masonite)
   const melamine = sectionA.filter(r => r.material_type !== 'masonite');
   const masonite = sectionA.filter(r => r.material_type === 'masonite');
 
@@ -654,21 +665,29 @@ function cuttingListView(job, planData, sectionA, sectionB, sectionC, sectionD, 
     `<span class="area-label masonite">${r.area_label}</span>`, r.part, r.h, r.w, r.qty, r.edging, r.notes
   )).join('') : '');
 
+  // Section B — plan numbered items
   const secBRows = sectionB.map(r => td(
     `<strong>${r.plan_number}</strong>`, r.description, r.h, r.w, r.qty, r.edging, r.notes
   )).join('');
 
+  // Section C — drawer boxes
   const secCRows = sectionC.map(r => td(
     r.area, r.part, r.h, r.w, r.qty, r.edging, r.notes
   )).join('');
 
+  // Section D — hardware
   const secDRows = sectionD.map(r => td(r.item, r.qty, r.notes)).join('');
+
+  // Plan number checklist
+  const checklistBadges = (planNums || []).map(n =>
+    `<span class="badge badge-outline badge-sm">${n}</span>`
+  ).join(' ');
 
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${title} -- KitchenFlow AI</title>
+<title>${title} — KitchenFlow AI</title>
 <link href="https://cdn.jsdelivr.net/npm/daisyui@4.6.0/dist/full.min.css" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
@@ -709,21 +728,24 @@ function cuttingListView(job, planData, sectionA, sectionB, sectionC, sectionD, 
 <body>
 <div class="page">
 
+  <!-- TOOLBAR -->
   <div class="toolbar">
-    <a href="/jobs/${job.id}" class="btn-back">Back to Job</a>
-    <a href="/jobs/${job.id}/upload-plans" class="btn-upload">Re-upload Plans</a>
-    <button class="btn-print" onclick="window.print()">Print / Save PDF</button>
+    <a href="/jobs/${job.id}" class="btn-back">← Back to Job</a>
+    <a href="/jobs/${job.id}/upload-plans" class="btn-upload">⬆ Re-upload Plans</a>
+    <button class="btn-print" onclick="window.print()">🖨 Print / Save PDF</button>
   </div>
 
+  <!-- HEADER -->
   <div style="text-align:center;margin-bottom:16px">
     <div class="brand">synergy <span>cabinets</span></div>
     <div class="doc-title">${title} | ${orderNo} | ${today}</div>
   </div>
 
+  <!-- PRODUCTION NOTES -->
   <div class="prod-notes">
     <strong>Production Notes</strong>
     <ul>
-      <li>Board size: 2700 x 1830. Grain direction runs along the 2700 length. All ${mats.doors_panels || 'door/panel'} items must be cut with vertical grain on height unless stated otherwise.</li>
+      <li>Board size: 2700 × 1830. Grain direction runs along the 2700 length. All ${mats.doors_panels || 'door/panel'} items must be cut with vertical grain on height unless stated otherwise.</li>
       <li>Carcass material: ${mats.carcass || '16mm White Melamine'}. Backs: ${mats.backing || '3mm Masonite'}. Door, drawer front, exposed side panel and plinth material: ${mats.doors_panels || '16mm Harvard Cherry'}.</li>
       <li>Carcass edging code: 1L 1mm 2S 0.4mm. One front long edge with 1mm edging and two short edges with 0.4mm edging. Use 0.4mm on back long edge where exposed.</li>
       <li>${mats.doors_panels || 'Harvard Cherry'} doors, drawer fronts, visible panels and plinths: EAR 1mm.</li>
@@ -732,31 +754,36 @@ function cuttingListView(job, planData, sectionA, sectionB, sectionC, sectionD, 
     </ul>
   </div>
 
-  <div class="section-header">SECTION A -- ${(mats.carcass || 'WHITE MELAMINE').toUpperCase()} CARCASS PARTS</div>
+  <!-- SECTION A -->
+  <div class="section-header">SECTION A — ${(mats.carcass || 'WHITE MELAMINE').toUpperCase()} CARCASS PARTS</div>
   <table>
     <thead>${th('Area / Unit', 'Part', 'Height', 'Width', 'Qty', 'Edging', 'Notes')}</thead>
     <tbody>${secARows}</tbody>
   </table>
 
-  <div class="section-header">SECTION B -- ${(mats.doors_panels || 'HARVARD CHERRY').toUpperCase()} DOORS, DRAWER FRONTS, SIDE PANELS AND PLINTHS</div>
+  <!-- SECTION B -->
+  <div class="section-header">SECTION B — ${(mats.doors_panels || 'HARVARD CHERRY').toUpperCase()} DOORS, DRAWER FRONTS, SIDE PANELS AND PLINTHS</div>
   <p style="font-size:10px;color:#555;margin:4px 0 6px">All items 16mm ${mats.doors_panels || 'Harvard Cherry'}. Edging: EAR 1mm. Grain runs with the height shown.</p>
   <table>
     <thead>${th('Plan No.', 'Description', 'Height', 'Width', 'Qty', 'Edging', 'Notes')}</thead>
     <tbody>${secBRows || '<tr><td colspan="7" style="color:#9ca3af;text-align:center">No door/panel items extracted</td></tr>'}</tbody>
   </table>
 
-  <div class="section-header">SECTION C -- DRAWER BOX / RUNNER SCHEDULE</div>
+  <!-- SECTION C -->
+  <div class="section-header">SECTION C — DRAWER BOX / RUNNER SCHEDULE</div>
   <table>
     <thead>${th('Area', 'Part', 'Height', 'Width', 'Qty', 'Edging', 'Notes')}</thead>
     <tbody>${secCRows || '<tr><td colspan="7" style="color:#9ca3af;text-align:center">No drawer units detected</td></tr>'}</tbody>
   </table>
 
-  <div class="section-header">SECTION D -- HARDWARE LIST</div>
+  <!-- SECTION D -->
+  <div class="section-header">SECTION D — HARDWARE LIST</div>
   <table class="hw-table" style="max-width:700px">
     <thead>${th('Item', 'Qty', 'Notes')}</thead>
     <tbody>${secDRows}</tbody>
   </table>
 
+  <!-- PLAN NUMBER CHECKLIST -->
   <div class="section-header">PLAN NUMBER CHECKLIST</div>
   <div style="background:#fff;padding:10px;border:1px solid #e5e7eb;border-radius:4px">
     <div class="checklist">
@@ -767,7 +794,7 @@ function cuttingListView(job, planData, sectionA, sectionB, sectionC, sectionD, 
     </p>
   </div>
 
-  <div class="page-footer">KitchenFlow AI -- ${job.project_name} | Generated ${new Date().toLocaleString()}</div>
+  <div class="page-footer">KitchenFlow AI — ${job.project_name} | Generated ${new Date().toLocaleString()}</div>
 </div>
 </body>
 </html>`;
